@@ -133,25 +133,29 @@
     }
 
     // здание, которое построила компания: берём его контур из карты и красим в синий
-    const built = [];
+    // первые куски карты упрощённые, поэтому контур уточняем, пока рядом со зданием не загрузятся подробные
+    const built = new Map(), exact = new Set();
     function paintBuilt() {
+      const full = map.getZoom() >= 14.2 && map.isSourceLoaded('osm');
       items.forEach(o => {
-        if (!o.building || built.some(f => f.properties.id === o.id)) return;
+        if (!o.building || exact.has(o.id)) return;
         const parts = map.querySourceFeatures('osm', { sourceLayer: 'building' }).flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(p => ({ p, h: f.properties.render_height || 6 })));
         const area = r => Math.abs(r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0));
         const hit = parts.filter(x => inside(o.ll, x.p[0])).sort((a, b) => area(b.p[0]) - area(a.p[0]))[0];
         if (!hit) return;
+        const found = [];
         // вместе с контуром красим и части здания, которые стоят внутри него: у них своя высота
         const mid = r => r.reduce((s, a) => [s[0] + a[0] / r.length, s[1] + a[1] / r.length], [0, 0]);
         parts.filter(x => x === hit || inside(mid(x.p[0]), hit.p[0])).forEach(x => {
           const c = mid(x.p[0]), big = x.p.map(ring => ring.map(p => [c[0] + (p[0] - c[0]) * 1.012, c[1] + (p[1] - c[1]) * 1.012]));
-          built.push({ type: 'Feature', properties: { id: o.id, h: x.h + .4 }, geometry: { type: 'Polygon', coordinates: big } });
+          found.push({ type: 'Feature', properties: { id: o.id, h: x.h + .4 }, geometry: { type: 'Polygon', coordinates: big } });
         });
-        map.getSource('built').setData({ type: 'FeatureCollection', features: built });
+        built.set(o.id, found); if (full) exact.add(o.id);
+        map.getSource('built').setData({ type: 'FeatureCollection', features: [...built.values()].flat() });
       });
     }
     const need = items.filter(o => o.building).length;
-    if (need) for (const ev of ['idle', 'moveend', 'sourcedata']) map.on(ev, () => { if (new Set(built.map(f => f.properties.id)).size < need && map.getZoom() > 13.5) paintBuilt(); });
+    if (need) for (const ev of ['idle', 'moveend', 'sourcedata']) map.on(ev, e => { if (exact.size < need && map.getZoom() > 13.5 && (ev !== 'sourcedata' || e.sourceId === 'osm')) paintBuilt(); });
 
     let started = false, cur = 0, token = 0;
     // после прилёта камера медленно обходит объект; любое действие пользователя её останавливает
