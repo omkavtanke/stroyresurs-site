@@ -1,0 +1,71 @@
+/* 3D-карта объектов: .live включается скриптом, без него остаётся список со схемой */
+.city,.whole{display:none}
+.objects.live{background:#e6eaec;color:var(--ink);padding:0;min-height:max(100vh,720px);min-height:max(100svh,720px);display:flex;overflow:hidden}
+.live .city{display:block;position:absolute;inset:0;opacity:0;transition:opacity .9s}
+.live.ready .city{opacity:1}
+.live .wrap{position:relative;z-index:2;width:100%;max-width:none;pointer-events:none;display:flex;flex-direction:column;padding-top:calc(var(--head) + 28px);padding-bottom:28px}
+.live::before{content:"";position:absolute;z-index:1;inset:0 auto 0 0;width:46%;pointer-events:none;background:linear-gradient(90deg,#eef0f0 0,#eef0f0f2 66%,#eef0f0b3 80%,#eef0f000)}
+.live .ohead{display:block;margin-bottom:20px;width:min(30vw,420px)}
+.live .ohead h2{font-size:clamp(50px,5.6vw,92px);margin-bottom:12px}
+.live .filter{gap:0 18px;pointer-events:auto;font-size:16px}
+.live .filter button{color:var(--mute)}
+.live .filter button:hover,.live .filter button[aria-pressed=true]{color:var(--ink)}
+.live .explorer{flex:1;display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.live .side{width:min(30vw,420px);pointer-events:auto}
+.live .map{display:none}
+/* список прокручивается, если не помещается по высоте */
+.live .olist{max-height:calc(100svh - var(--head) - 384px);min-height:264px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9aa5aa transparent;padding-right:12px}
+.live .olist button{border-color:#c3cbcf;color:var(--mute);padding:8px 0;gap:4px 12px}
+.live .olist button b{font-size:clamp(23px,1.65vw,28px)}
+.live .olist button:focus-visible{outline-offset:-3px}
+.live .olist button:hover{color:var(--ink)}
+.live .olist button[aria-selected=true]{color:var(--ink);padding-left:18px;background:linear-gradient(var(--blue2),var(--blue2)) 0 50%/6px 62% no-repeat}
+.live .ogroup{color:var(--mute);margin:18px 0 8px}
+.live .whole{display:block;align-self:flex-start;margin-top:16px;min-height:44px;padding:0;background:none;border:0;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.live .whole:hover{color:var(--ink)}
+.live .oview{width:clamp(320px,29vw,440px);pointer-events:auto;background:#fff;clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 100%,0 100%);position:absolute;right:var(--pad);top:calc(var(--head) + 28px);max-height:calc(100% - var(--head) - 56px);overflow:auto}
+.live .frame{clip-path:none;aspect-ratio:3/2}
+.live .thumbs{margin:0;gap:2px;min-height:0}
+.live .thumbs button{flex:1;width:auto;max-width:none;height:64px}
+.live .oview .bare h3{margin-top:34px;padding-right:36px}
+.live .oview h3{font-size:clamp(26px,2vw,34px);margin:22px 24px 14px}
+.live .oview dl{margin:0 24px 24px;gap:4px 18px;font-size:16px}
+.live .oview dt{color:var(--mute)}
+
+.pin{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer}
+.pin[hidden]{display:none}
+.pin i{width:16px;height:26px;background:var(--graph);clip-path:polygon(0 100%,0 46%,50% 0,50% 30%,100% 62%,100% 100%);transition:background .3s,transform .4s;transform-origin:50% 100%}
+.pin span{font:600 14px/1.2 var(--text);color:var(--ink);background:#fff;padding:4px 8px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .4s}
+.pin:hover span,.pin.on span{opacity:1}
+.wide .pin span{opacity:1}
+.wide .low span,.wide .hub span{position:absolute;top:calc(100% + 6px);transform:none}
+.pin:hover{z-index:3}.pin.on{z-index:2}
+.pin.on i{background:var(--blue2);transform:scale(1.5)}
+.pin.on span{background:var(--blue2);color:#fff;transform:translateY(-14px)}
+
+.live .maplibregl-map{font:14px/1.4 var(--text)}
+.live .maplibregl-ctrl-bottom-left{z-index:3;left:calc(var(--pad) - 10px)}
+.live .city .maplibregl-ctrl-group{border-radius:0;box-shadow:none;margin-left:calc(min(30vw,420px) + 34px)}
+.live .maplibregl-ctrl-group button{width:40px;height:40px}
+.live .maplibregl-ctrl-attrib{background:none;font-size:12px}
+
+@media(max-width:1180px){.live .olist button{flex-wrap:wrap;gap:0 14px}}
+@media(max-width:859px){
+  .live::before{width:auto;right:0;bottom:auto;height:290px;background:linear-gradient(#eef0f0f2 45%,#eef0f0d9 68%,#eef0f000)}
+  .live .filter{gap:0 16px;font-size:15px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}
+  .live .filter button{flex:none}
+  .objects.live{display:block;min-height:0}
+  .live .city{inset:0 0 auto;height:76vh;height:76svh}
+  .live .wrap{display:block;padding-top:76vh;padding-top:76svh;padding-bottom:48px}
+  .live .ohead{position:absolute;top:calc(var(--head) + 18px);left:var(--pad);right:var(--pad);width:auto}
+  .live .ohead h2{font-size:52px;margin-bottom:4px}
+  .live .explorer{display:flex;flex-direction:column;gap:0;align-items:stretch}
+  .live .olist{pointer-events:auto;margin-top:-29px;padding-bottom:14px;padding-right:var(--pad);max-height:none;min-height:0;scrollbar-width:none}
+  .live .olist button{background:#fff;border:0;padding:16px;min-height:58px}
+  .live .olist button[aria-selected=true]{background:var(--blue2);color:#fff;padding-left:16px}
+  .live .whole{pointer-events:auto;order:1;margin:0 0 12px}
+  .live .oview{position:static;width:100%;max-height:none;overflow:visible}
+  .live .maplibregl-ctrl-bottom-left{bottom:32px}
+  .live .maplibregl-ctrl-group{display:none}
+  .wide .hub span{left:-8px}
+}
